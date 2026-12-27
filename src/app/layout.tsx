@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Cormorant_Garamond, Jost } from 'next/font/google';
 import './globals.css';
+import { BrandKitStyle } from '@/components/BrandKitStyle';
+import { BrandLogoProvider } from '@/components/BrandLogoContext';
 import { Providers } from '@/components/Providers';
 
 // Self-hosted, preloaded, swap. Cormorant italic carries the romance beat of
@@ -20,6 +22,7 @@ const body = Jost({
 });
 import LegalFooterBar from '@/components/LegalFooterBar';
 import { api } from '@/lib/api';
+import { getBrandKit } from '@/lib/brand-kit';
 import { SITE, siteUrl } from '@/lib/seo';
 import type { StoreInfo, ApiCategory } from '@/lib/types';
 
@@ -91,6 +94,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     console.error('[layout] seed fetch failed:', err);
   }
 
+  const { logo } = await getBrandKit();
+
   return (
     // PERF: font CSS vars + inline base background on <html>/<body> so the
     // theme color paints on the very first frame (no white-flash filmstrip
@@ -118,6 +123,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Playfair Display + Nunito Sans are pulled by the @import in
             globals.css — no extra <link> tags needed. */}
         <script src="/tyashin-runtime.js" defer />
+        <BrandKitStyle />
       </head>
       <body
         className="bg-background text-foreground antialiased overflow-x-clip"
@@ -128,7 +134,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           initialCategories={initialCategories}
           reelsPageEnabled={reelsPageEnabled}
         >
-          {children}
+          <BrandLogoProvider logo={logo}>{children}</BrandLogoProvider>
           <LegalFooterBar />
         </Providers>
       </body>
