@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ShoppingBag, Menu, X, Heart, ChevronDown } from 'lucide-react';
+import { useBrandLogo } from './BrandLogoContext';
 import { useCart, useCategories } from './Providers';
 import { getCategoryLandingHref } from '@/lib/category-routing';
 
@@ -18,10 +19,18 @@ const PAGE_LINKS = [
   { label: 'Contact', href: '/contact' },
 ];
 
+/**
+ * The logo uploaded in 2026 is a square with the script across the middle third;
+ * shown whole it would be unreadable at bar height, so its empty margins are cropped.
+ */
+const PADDED_LOGO =
+  'https://website-api.tyashin.com/api/v1/public/media/projects/mridul-website-mtcfb4tq/brand/logo-light.jpeg';
+
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { itemCount } = useCart();
   const { categories } = useCategories();
+  const { light: logoUrl } = useBrandLogo();
 
   const desktopLink =
     'text-[13px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-rose-deep';
@@ -31,20 +40,33 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:h-20">
-        {/* Wordmark rendered as type (the supplied logo is a white-background
-            JPEG; on the ivory page it would show as a box). Cormorant italic
-            mirrors the script mark; the rose heart quotes the logo's hearts. */}
-        <Link href="/" className="group flex items-baseline gap-1.5" aria-label="Knotty Affairs by Mridul — home">
-          <span className="font-display text-2xl font-semibold italic tracking-tight text-foreground md:text-3xl">
-            Knotty Affairs
-          </span>
-          <Heart
-            className="h-3 w-3 -translate-y-2 fill-rose text-rose transition-transform group-hover:scale-125"
-            aria-hidden
-          />
-          <span className="hidden text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground sm:inline">
-            by Mridul
-          </span>
+        {/* Brand-kit logo first. The uploaded one is a white-background JPEG, so
+            it is multiplied into the ivory bar. Fallback: the name as type, in
+            Cormorant italic with the logo's rose heart. */}
+        <Link href="/" className={`group flex gap-1.5 ${logoUrl ? 'items-center' : 'items-baseline'}`} aria-label="Knotty Affairs by Mridul — home">
+          {logoUrl ? (
+            <img
+              src={logoUrl}
+              alt="Knotty Affairs by Mridul"
+              className={`mix-blend-multiply ${
+                logoUrl === PADDED_LOGO ? 'h-14 w-40 object-cover md:h-16 md:w-48' : 'h-12 w-auto max-w-[200px] object-contain md:h-14'
+              }`}
+              fetchPriority="high"
+            />
+          ) : (
+            <>
+              <span className="font-display text-2xl font-semibold italic tracking-tight text-foreground md:text-3xl">
+                Knotty Affairs
+              </span>
+              <Heart
+                className="h-3 w-3 -translate-y-2 fill-rose text-rose transition-transform group-hover:scale-125"
+                aria-hidden
+              />
+              <span className="hidden text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground sm:inline">
+                by Mridul
+              </span>
+            </>
+          )}
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex">

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Instagram, Heart } from 'lucide-react';
+import { useBrandLogo } from './BrandLogoContext';
 import { useCategories, useReelsPageEnabled } from './Providers';
 import { getCategoryLandingHref } from '@/lib/category-routing';
 import { SITE, whatsappLink } from '@/lib/seo';
@@ -17,6 +18,8 @@ import { SITE, whatsappLink } from '@/lib/seo';
  */
 export default function Footer() {
   const { categories } = useCategories();
+  // Dark ground: only the kit's dark-background logo (a light one would vanish).
+  const { dark: logoUrl } = useBrandLogo();
   const reelsPageEnabled = useReelsPageEnabled();
 
   return (
@@ -24,13 +27,19 @@ export default function Footer() {
       <div className="container mx-auto px-4 py-14 md:py-20">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="md:col-span-1">
-            <p className="font-display text-3xl font-semibold italic">
-              Knotty Affairs
-              <Heart className="ml-1.5 inline h-3.5 w-3.5 -translate-y-2 fill-rose text-rose" aria-hidden />
-            </p>
-            <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.24em] opacity-70">
-              by Mridul
-            </p>
+            {logoUrl ? (
+              <img src={logoUrl} alt="Knotty Affairs by Mridul" className="h-16 w-auto max-w-[220px] object-contain" loading="lazy" />
+            ) : (
+              <>
+                <p className="font-display text-3xl font-semibold italic">
+                  Knotty Affairs
+                  <Heart className="ml-1.5 inline h-3.5 w-3.5 -translate-y-2 fill-rose text-rose" aria-hidden />
+                </p>
+                <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.24em] opacity-70">
+                  by Mridul
+                </p>
+              </>
+            )}
             <p className="mt-4 text-sm leading-relaxed opacity-80">
               Sustainable designer womenswear, tailored for the modern Indian
               silhouette. Comfort, fashion and quality fabrics — no compromises.
