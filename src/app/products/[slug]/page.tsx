@@ -12,6 +12,7 @@ import { api, ApiError } from '@/lib/api';
 import { getCategoryLandingHref } from '@/lib/category-routing';
 import { pageMetadata } from '@/lib/seo';
 import type { ProductReviewsPayload, StoreInfo } from '@/lib/types';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 /**
  * GSC merchant-listing fields for the baked Offer, built from the SAME
@@ -252,7 +253,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <Footer />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
       />
     </div>
   );
